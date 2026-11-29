@@ -85,7 +85,7 @@ fun MoreHubScreen(
                         subtitle = "${menu.size} dishes",
                         icon = Icons.Rounded.RestaurantMenu,
                         bg = SoftButter,
-                        iconTint = Color(0xFFB37D00),
+                        iconTint = NfcBluePrimary,
                         onClick = { onNavigate(Routes.MENU) },
                         modifier = Modifier.weight(1f).testTag("more_menu")
                     )
@@ -105,7 +105,7 @@ fun MoreHubScreen(
                         subtitle = "${pays.size} records",
                         icon = Icons.Rounded.Payments,
                         bg = SoftLavender,
-                        iconTint = Color(0xFF5A52C7),
+                        iconTint = MutedLavender,
                         onClick = { onNavigate(Routes.PAYMENTS) },
                         modifier = Modifier.weight(1f).testTag("more_payments")
                     )
@@ -116,7 +116,7 @@ fun MoreHubScreen(
                         subtitle = "${staff.size} members",
                         icon = Icons.Rounded.Badge,
                         bg = SoftPeach,
-                        iconTint = Color(0xFFC26408),
+                        iconTint = DarkTeal,
                         onClick = { onNavigate(Routes.STAFF) },
                         modifier = Modifier.weight(1f).testTag("more_staff")
                     )
@@ -187,7 +187,9 @@ private fun MoreBentoTile(
             .clip(RoundedCornerShape(28.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(28.dp),
-        color = bg
+        color = bg,
+        border = androidx.compose.foundation.BorderStroke(1.dp, SubtleOutline.copy(alpha = 0.72f)),
+        shadowElevation = 2.dp
     ) {
         Column(
             modifier = Modifier.fillMaxSize().padding(18.dp),

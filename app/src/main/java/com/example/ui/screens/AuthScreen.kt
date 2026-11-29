@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,19 +15,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
-import com.example.R
 import com.example.auth.attemptAutoSignIn
 import com.example.auth.onGoogleSignInClicked
+import com.example.ui.components.MakeItEasyLogoMark
 import com.example.ui.components.MakeItEasyWordmark
 import com.example.ui.theme.*
 
@@ -72,39 +74,63 @@ fun AuthScreen(
 
             MakeItEasyWordmark(iconSize = 44.dp, fontSizeSp = 28)
 
-            // Pastel Hero Art Card
+            // Glossy Blue & Silver Hero Showcase matching the app icon
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(
+                        elevation = 12.dp,
+                        shape = RoundedCornerShape(34.dp),
+                        ambientColor = NfcBluePrimary.copy(alpha = 0.16f),
+                        spotColor = NfcBlueDeep.copy(alpha = 0.18f)
+                    ),
                 shape = RoundedCornerShape(34.dp),
-                color = WarmCream
+                color = PureWhite,
+                border = BorderStroke(1.dp, NfcSilverBorder)
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(PureWhite, NfcSilverSurface, NfcSilverTint)
+                            )
+                        )
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.img_dashboard_hero_1795943149976),
-                        contentDescription = "makeiteasy restaurant POS overview illustration",
-                        contentScale = ContentScale.Crop,
+                    Canvas(modifier = Modifier.matchParentSize()) {
+                        drawCircle(
+                            color = MutedLavender.copy(alpha = 0.22f),
+                            radius = size.width * 0.44f,
+                            center = Offset(size.width * 0.04f, size.height * 0.02f)
+                        )
+                        drawCircle(
+                            color = NfcBlueGlow.copy(alpha = 0.18f),
+                            radius = size.width * 0.40f,
+                            center = Offset(size.width * 0.96f, size.height * 0.96f)
+                        )
+                    }
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(210.dp)
-                            .clip(RoundedCornerShape(26.dp))
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = "Run your restaurant\nwith effortless calm",
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = DarkCharcoal,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "POS cashier, tables, live orders, inventory, staff shifts, receipts, and insights — synced in the cloud.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = CharcoalMuted,
-                        textAlign = TextAlign.Center
-                    )
+                            .padding(horizontal = 22.dp, vertical = 28.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        MakeItEasyLogoMark(size = 108.dp)
+                        Spacer(modifier = Modifier.height(20.dp))
+                        Text(
+                            text = "Run your restaurant\nwith effortless calm",
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = DarkCharcoal,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "POS cashier, tables, live orders, inventory, staff shifts, receipts, and insights — synced in the cloud.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = CharcoalMuted,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
 

@@ -75,47 +75,29 @@ object Routes {
 fun MakeItEasyLogoMark(
     modifier: Modifier = Modifier,
     size: Dp = 40.dp,
-    containerColor: Color = DarkTeal
+    containerColor: Color = PureWhite
 ) {
+    val squircleShape = RoundedCornerShape(size * 0.28f)
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.34f))
-            .background(containerColor),
+            .shadow(
+                elevation = (size.value * 0.14f).coerceIn(2f, 8f).dp,
+                shape = squircleShape,
+                ambientColor = NfcBluePrimary.copy(alpha = 0.28f),
+                spotColor = NfcBlueDeep.copy(alpha = 0.28f)
+            )
+            .clip(squircleShape)
+            .background(containerColor)
+            .border(0.75.dp, NfcSilverBorder.copy(alpha = 0.85f), squircleShape),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(modifier = Modifier.size(size * 0.62f)) {
-            val w = this.size.width
-            val h = this.size.height
-            val strokeW = w * 0.22f
-            val pathLeft = Path().apply {
-                moveTo(w * 0.12f, h * 0.80f)
-                lineTo(w * 0.12f, h * 0.42f)
-                cubicTo(w * 0.12f, h * 0.14f, w * 0.48f, h * 0.14f, w * 0.48f, h * 0.42f)
-                lineTo(w * 0.48f, h * 0.72f)
-            }
-            val pathRight = Path().apply {
-                moveTo(w * 0.48f, h * 0.56f)
-                lineTo(w * 0.48f, h * 0.42f)
-                cubicTo(w * 0.48f, h * 0.14f, w * 0.88f, h * 0.14f, w * 0.88f, h * 0.42f)
-                lineTo(w * 0.88f, h * 0.80f)
-            }
-            drawPath(
-                path = pathLeft,
-                color = SoftYellow,
-                style = Stroke(width = strokeW, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            )
-            drawPath(
-                path = pathRight,
-                color = CoralPink,
-                style = Stroke(width = strokeW, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            )
-            drawCircle(
-                color = WarmCream,
-                radius = strokeW * 0.28f,
-                center = Offset(w * 0.48f, h * 0.76f)
-            )
-        }
+        Image(
+            painter = painterResource(id = R.drawable.ic_makeiteasy_app_icon),
+            contentDescription = "makeiteasy logo",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
     }
 }
 
@@ -151,24 +133,24 @@ fun pastelColorForKey(key: String): Pair<Color, Color> = when (key.lowercase()) 
     "coral" -> SoftPink to CoralPink
     "lavender" -> SoftLavender to MutedLavender
     "orange" -> SoftPeach to WarmOrange
-    "yellow" -> SoftButter to Color(0xFFB37D00)
+    "yellow" -> SoftButter to NfcBlueGlow
     "teal" -> SoftMint to DeepTeal
     "pink" -> SoftPink to CoralPinkDark
     else -> WarmCream to DarkTeal
 }
 
 fun tableStatusColors(status: TableStatus): Triple<Color, Color, Color> = when (status) {
-    TableStatus.AVAILABLE -> Triple(WarmCream, DeepTeal, DarkCharcoal)
+    TableStatus.AVAILABLE -> Triple(PureWhite, DeepTeal, DarkCharcoal)
     TableStatus.OCCUPIED -> Triple(CoralPink, PureWhite, PureWhite)
     TableStatus.RESERVED -> Triple(MutedLavender, PureWhite, PureWhite)
-    TableStatus.CLEANING -> Triple(WarmOrange, PureWhite, PureWhite)
+    TableStatus.CLEANING -> Triple(DarkTeal, SoftYellow, PureWhite)
 }
 
 fun orderStatusColors(status: OrderStatus): Pair<Color, Color> = when (status) {
-    OrderStatus.ACTIVE -> SoftLavender to Color(0xFF4F46B5)
-    OrderStatus.PREPARING -> SoftPeach to Color(0xFFB85800)
-    OrderStatus.READY -> SoftMint to DarkTeal
-    OrderStatus.COMPLETED -> SoftButter to Color(0xFF8C6200)
+    OrderStatus.ACTIVE -> SoftLavender to NfcBlueDeep
+    OrderStatus.PREPARING -> SoftButter to DeepTeal
+    OrderStatus.READY -> SoftMint to SuccessGreen
+    OrderStatus.COMPLETED -> SoftPink to DarkTeal
     OrderStatus.CANCELLED -> SoftDanger to DangerRed
 }
 
@@ -275,7 +257,8 @@ fun PastelMetricCard(
         modifier = cardModifier,
         shape = RoundedCornerShape(26.dp),
         color = containerColor,
-        shadowElevation = 0.dp
+        border = androidx.compose.foundation.BorderStroke(1.dp, SubtleOutline.copy(alpha = 0.72f)),
+        shadowElevation = 2.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -517,8 +500,19 @@ fun FloatingBottomNavBar(
                             modifier = Modifier
                                 .testTag("nav_${tab.route}")
                                 .height(52.dp)
+                                .shadow(
+                                    elevation = 6.dp,
+                                    shape = RoundedCornerShape(24.dp),
+                                    ambientColor = NfcBluePrimary.copy(alpha = 0.35f),
+                                    spotColor = NfcBlueDeep.copy(alpha = 0.40f)
+                                )
                                 .clip(RoundedCornerShape(24.dp))
-                                .background(if (selected) CoralPink else CoralPink.copy(alpha = 0.92f))
+                                .background(
+                                    Brush.horizontalGradient(
+                                        if (selected) listOf(NfcBlueGlow, CoralPink, CoralPinkDark)
+                                        else listOf(NfcBlueGlow.copy(alpha = 0.92f), CoralPink.copy(alpha = 0.94f))
+                                    )
+                                )
                                 .clickable { onNavigate(tab.route) }
                                 .padding(horizontal = 18.dp),
                             contentAlignment = Alignment.Center
@@ -619,7 +613,7 @@ fun AdaptiveSideNavRail(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            MakeItEasyLogoMark(size = 42.dp, containerColor = DarkTeal)
+            MakeItEasyLogoMark(size = 42.dp, containerColor = PureWhite)
             Spacer(modifier = Modifier.height(6.dp))
             allRailItems.forEach { (route, label, icon) ->
                 val selected = currentRoute == route
@@ -763,7 +757,7 @@ fun CurvedRevenueChart(
 @Composable
 fun RoundedBarChart(
     bars: List<Pair<String, Double>>,
-    barColors: List<Color> = listOf(CoralPink, WarmOrange, SoftYellow, MutedLavender, DeepTeal),
+    barColors: List<Color> = listOf(CoralPink, NfcBlueGlow, MutedLavender, DarkTeal, DeepTeal),
     modifier: Modifier = Modifier
 ) {
     if (bars.isEmpty()) {
@@ -880,7 +874,7 @@ fun printReceiptWithAndroidPrintManager(
         <html>
         <body style="font-family:sans-serif;max-width:$paperWidthPx;margin:0 auto;color:#222;padding:12px;">
           <div style="text-align:center;">
-            <div style="font-size:13px;font-weight:700;color:#155F58;letter-spacing:0.5px;">makeiteasy</div>
+            <div style="font-size:13px;font-weight:700;color:#1D63ED;letter-spacing:0.5px;">makeiteasy</div>
             <h2 style="margin:4px 0;">$restName</h2>
             <div style="font-size:12px;color:#555;">${profile?.address.orEmpty()}</div>
             <div style="font-size:12px;color:#555;">${profile?.phone.orEmpty()}</div>

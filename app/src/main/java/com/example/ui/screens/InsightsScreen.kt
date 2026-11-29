@@ -235,7 +235,7 @@ fun InsightsScreen(
                         subtitle = "Per ticket",
                         icon = Icons.Rounded.TrendingUp,
                         containerColor = SoftButter,
-                        iconTint = Color(0xFFB37D00),
+                        iconTint = NfcBluePrimary,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -246,7 +246,7 @@ fun InsightsScreen(
                         subtitle = "Promos given",
                         icon = Icons.Rounded.LocalOffer,
                         containerColor = SoftLavender,
-                        iconTint = Color(0xFF5A52C7),
+                        iconTint = MutedLavender,
                         modifier = Modifier.weight(1f)
                     )
                     PastelMetricCard(
@@ -255,7 +255,7 @@ fun InsightsScreen(
                         subtitle = "Recorded returns",
                         icon = Icons.Rounded.Undo,
                         containerColor = SoftPeach,
-                        iconTint = Color(0xFFC26408),
+                        iconTint = DarkTeal,
                         modifier = Modifier.weight(1f)
                     )
                 }

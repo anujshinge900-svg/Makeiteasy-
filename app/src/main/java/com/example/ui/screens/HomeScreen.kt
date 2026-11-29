@@ -15,7 +15,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -246,32 +248,48 @@ fun HomeScreen(
 
         // Large Colorful Main Hero Card — Today's Sales
         item {
+            val heroShape = RoundedCornerShape(32.dp)
+            val heroGradient = remember {
+                Brush.linearGradient(
+                    colors = listOf(NfcBlueDeep, CoralPink, NfcBlueGlow)
+                )
+            }
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(32.dp))
+                    .shadow(
+                        elevation = 14.dp,
+                        shape = heroShape,
+                        ambientColor = NfcBluePrimary.copy(alpha = 0.30f),
+                        spotColor = NfcBlueDeep.copy(alpha = 0.34f)
+                    )
+                    .clip(heroShape)
                     .clickable { onNavigate(Routes.INSIGHTS) }
                     .testTag("home_hero_sales_card"),
-                shape = RoundedCornerShape(32.dp),
-                color = CoralPink
+                shape = heroShape,
+                color = Color.Transparent
             ) {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    // Playful abstract decorative shapes
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(heroGradient)
+                ) {
+                    // Glossy sky & periwinkle decorative curves echoing the app icon
                     Canvas(modifier = Modifier.matchParentSize()) {
                         drawCircle(
-                            color = SoftYellow.copy(alpha = 0.28f),
-                            radius = size.height * 0.62f,
-                            center = Offset(size.width * 0.92f, size.height * 0.12f)
+                            color = SoftYellow.copy(alpha = 0.32f),
+                            radius = size.height * 0.65f,
+                            center = Offset(size.width * 0.94f, size.height * 0.08f)
                         )
                         drawCircle(
-                            color = WarmOrange.copy(alpha = 0.30f),
-                            radius = size.height * 0.45f,
-                            center = Offset(size.width * 0.80f, size.height * 0.95f)
+                            color = MutedLavender.copy(alpha = 0.28f),
+                            radius = size.height * 0.48f,
+                            center = Offset(size.width * 0.80f, size.height * 0.98f)
                         )
                         drawCircle(
                             color = PureWhite.copy(alpha = 0.14f),
-                            radius = size.height * 0.35f,
-                            center = Offset(size.width * 0.08f, size.height * 0.88f)
+                            radius = size.height * 0.36f,
+                            center = Offset(size.width * 0.06f, size.height * 0.86f)
                         )
                     }
 
@@ -352,7 +370,7 @@ fun HomeScreen(
                         subtitle = "${orders.size} total logged",
                         icon = Icons.Rounded.ReceiptLong,
                         containerColor = SoftButter,
-                        iconTint = Color(0xFFB37D00),
+                        iconTint = NfcBluePrimary,
                         onClick = { onNavigate(Routes.ORDERS) },
                         modifier = Modifier.weight(1f)
                     )
@@ -362,7 +380,7 @@ fun HomeScreen(
                         subtitle = "${tables.count { it.status == "AVAILABLE" }} available",
                         icon = Icons.Rounded.TableRestaurant,
                         containerColor = SoftLavender,
-                        iconTint = Color(0xFF5A52C7),
+                        iconTint = MutedLavender,
                         onClick = { onNavigate(Routes.TABLES) },
                         modifier = Modifier.weight(1f)
                     )
@@ -377,7 +395,7 @@ fun HomeScreen(
                         subtitle = "In kitchen queue",
                         icon = Icons.Rounded.Restaurant,
                         containerColor = SoftPeach,
-                        iconTint = Color(0xFFC26408),
+                        iconTint = DarkTeal,
                         onClick = { onNavigate(Routes.ORDERS) },
                         modifier = Modifier.weight(1f)
                     )
@@ -387,7 +405,7 @@ fun HomeScreen(
                         subtitle = "Cloud synced",
                         icon = Icons.Rounded.Payments,
                         containerColor = SoftMint,
-                        iconTint = DarkTeal,
+                        iconTint = DeepTeal,
                         onClick = { onNavigate(Routes.PAYMENTS) },
                         modifier = Modifier.weight(1f)
                     )

@@ -83,13 +83,13 @@ fun PaymentsScreen(
                 PastelMetricCard("Total", formatCurrency(totalAmt, cur), "${payments.size} txns", Icons.Rounded.AccountBalanceWallet, SoftMint, iconTint = DarkTeal, modifier = Modifier.width(156.dp))
             }
             item {
-                PastelMetricCard("Cash", formatCurrency(cashAmt, cur), "Drawer", Icons.Rounded.Payments, SoftButter, iconTint = Color(0xFFB37D00), modifier = Modifier.width(142.dp))
+                PastelMetricCard("Cash", formatCurrency(cashAmt, cur), "Drawer", Icons.Rounded.Payments, SoftButter, iconTint = NfcBluePrimary, modifier = Modifier.width(142.dp))
             }
             item {
-                PastelMetricCard("UPI", formatCurrency(upiAmt, cur), "Digital", Icons.Rounded.QrCode2, SoftLavender, iconTint = Color(0xFF5A52C7), modifier = Modifier.width(142.dp))
+                PastelMetricCard("UPI", formatCurrency(upiAmt, cur), "Digital", Icons.Rounded.QrCode2, SoftLavender, iconTint = MutedLavender, modifier = Modifier.width(142.dp))
             }
             item {
-                PastelMetricCard("Card", formatCurrency(cardAmt, cur), "Terminal", Icons.Rounded.CreditCard, SoftPeach, iconTint = Color(0xFFC26408), modifier = Modifier.width(142.dp))
+                PastelMetricCard("Card", formatCurrency(cardAmt, cur), "Terminal", Icons.Rounded.CreditCard, SoftPeach, iconTint = DarkTeal, modifier = Modifier.width(142.dp))
             }
             item {
                 PastelMetricCard("Refunds", formatCurrency(refundAmt, cur), "Returned", Icons.Rounded.Undo, SoftPink, iconTint = CoralPinkDark, modifier = Modifier.width(142.dp))

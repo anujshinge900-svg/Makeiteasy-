@@ -1,7 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -19,15 +19,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.example.R
 import com.example.data.RestaurantProfile
+import com.example.ui.components.MakeItEasyLogoMark
 import com.example.ui.components.MakeItEasyWordmark
 import com.example.ui.theme.*
 import com.example.viewmodel.PosViewModel
@@ -161,15 +161,32 @@ fun OnboardingScreen(
 
                         when (currentStep) {
                             0 -> {
-                                Image(
-                                    painter = painterResource(id = R.drawable.img_dashboard_hero_1795943149976),
-                                    contentDescription = "Welcome to makeiteasy",
-                                    contentScale = ContentScale.Crop,
+                                Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(190.dp)
-                                        .clip(RoundedCornerShape(24.dp))
-                                )
+                                        .height(176.dp)
+                                        .clip(RoundedCornerShape(26.dp))
+                                        .background(
+                                            Brush.linearGradient(
+                                                colors = listOf(NfcBlueDeep, CoralPink, NfcBlueGlow)
+                                            )
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Canvas(modifier = Modifier.matchParentSize()) {
+                                        drawCircle(
+                                            color = PureWhite.copy(alpha = 0.16f),
+                                            radius = size.height * 0.72f,
+                                            center = Offset(size.width * 0.90f, size.height * 0.10f)
+                                        )
+                                        drawCircle(
+                                            color = MutedLavender.copy(alpha = 0.28f),
+                                            radius = size.height * 0.52f,
+                                            center = Offset(size.width * 0.10f, size.height * 0.95f)
+                                        )
+                                    }
+                                    MakeItEasyLogoMark(size = 86.dp)
+                                }
                                 Text(
                                     text = "Let's configure your restaurant workspace in under a minute. Everything saves automatically to your cloud account.",
                                     style = MaterialTheme.typography.bodyLarge,
