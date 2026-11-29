@@ -1,0 +1,315 @@
+{
+  "entities": {
+    "RestaurantProfile": {
+      "title": "RestaurantProfile",
+      "description": "Owner account, restaurant configuration, onboarding state, business rules, and printer/notification settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the restaurant owner" },
+        "ownerName": { "type": "string", "description": "Display name of the owner" },
+        "ownerEmail": { "type": "string", "description": "Email address of the owner" },
+        "restaurantName": { "type": "string", "description": "Official restaurant display name" },
+        "restaurantType": { "type": "string", "description": "Type of restaurant e.g. Cafe, Bistro, Fine Dining" },
+        "cuisine": { "type": "string", "description": "Cuisine specialty" },
+        "phone": { "type": "string", "description": "Contact phone number" },
+        "address": { "type": "string", "description": "Street address" },
+        "logoKey": { "type": "string", "description": "Selected visual icon key for restaurant branding" },
+        "currencySymbol": { "type": "string", "description": "Currency symbol e.g. ₹ or $" },
+        "taxRatePercent": { "type": "number", "description": "Default tax percentage" },
+        "taxName": { "type": "string", "description": "Tax label e.g. GST or VAT" },
+        "defaultDiscountPercent": { "type": "number", "description": "Default discount percentage" },
+        "operatingHours": { "type": "string", "description": "Daily operating hours text" },
+        "operatingDays": { "type": "string", "description": "Operating days text" },
+        "orderPrefix": { "type": "string", "description": "Order number prefix e.g. ORD-" },
+        "nextOrderNumber": { "type": "integer", "description": "Sequential order counter" },
+        "receiptFooter": { "type": "string", "description": "Custom thank-you footer on receipts" },
+        "printerType": { "type": "string", "enum": ["SYSTEM", "BLUETOOTH", "NETWORK"] },
+        "printerPaperWidth": { "type": "string", "enum": ["58mm", "80mm"] },
+        "notifyOrders": { "type": "boolean" },
+        "notifyPayments": { "type": "boolean" },
+        "notifyInventory": { "type": "boolean" },
+        "onboardingCompleted": { "type": "boolean" },
+        "autoDeductInventory": { "type": "boolean" },
+        "activeRole": { "type": "string", "enum": ["OWNER", "MANAGER", "CASHIER"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "ownerName", "restaurantName", "currencySymbol", "taxRatePercent",
+        "orderPrefix", "nextOrderNumber", "printerType", "printerPaperWidth",
+        "notifyOrders", "notifyPayments", "notifyInventory", "onboardingCompleted",
+        "autoDeductInventory", "activeRole", "createdAt", "updatedAt"
+      ]
+    },
+    "MenuCategory": {
+      "title": "MenuCategory",
+      "description": "Categorization for menu items with pastel color coding and sort order.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "colorKey": { "type": "string", "enum": ["coral", "lavender", "orange", "yellow", "teal", "pink"] },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "name", "colorKey", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Sellable menu item with pricing, cost, variants, add-ons, and optional inventory link.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "price": { "type": "number" },
+        "cost": { "type": "number" },
+        "sku": { "type": "string" },
+        "taxRate": { "type": "number" },
+        "available": { "type": "boolean" },
+        "popular": { "type": "boolean" },
+        "prepTimeMinutes": { "type": "integer" },
+        "imageKey": { "type": "string" },
+        "variants": { "type": "array" },
+        "addons": { "type": "array" },
+        "linkedInventoryId": { "type": "string" },
+        "linkedInventoryQty": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "name", "categoryId", "categoryName", "price", "cost",
+        "taxRate", "available", "popular", "prepTimeMinutes", "imageKey",
+        "variants", "addons", "createdAt", "updatedAt"
+      ]
+    },
+    "RestaurantTable": {
+      "title": "RestaurantTable",
+      "description": "Dining room table with occupancy status, floor layout coordinates, and linked order.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "tableNumber": { "type": "string" },
+        "capacity": { "type": "integer" },
+        "guestCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["AVAILABLE", "OCCUPIED", "RESERVED", "CLEANING"] },
+        "activeOrderId": { "type": "string" },
+        "activeOrderTotal": { "type": "number" },
+        "zone": { "type": "string" },
+        "floorX": { "type": "number" },
+        "floorY": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "tableNumber", "capacity", "guestCount", "status",
+        "activeOrderTotal", "zone", "floorX", "floorY", "createdAt", "updatedAt"
+      ]
+    },
+    "PosOrder": {
+      "title": "PosOrder",
+      "description": "Restaurant order across dine-in, takeaway, and delivery with full financial breakdown.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "orderType": { "type": "string", "enum": ["DINE_IN", "TAKEAWAY", "DELIVERY"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "PREPARING", "READY", "COMPLETED", "CANCELLED"] },
+        "paymentStatus": { "type": "string", "enum": ["UNPAID", "PAID", "REFUNDED", "PARTIAL_REFUND"] },
+        "paymentMethod": { "type": "string", "enum": ["NONE", "CASH", "UPI", "CARD", "SPLIT", "OTHER"] },
+        "tableId": { "type": "string" },
+        "tableName": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "deliveryAddress": { "type": "string" },
+        "staffName": { "type": "string" },
+        "shiftId": { "type": "string" },
+        "itemsSummary": { "type": "string" },
+        "lineItems": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "costTotal": { "type": "number" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "orderNumber", "orderType", "status", "paymentStatus", "paymentMethod",
+        "itemsSummary", "lineItems", "subtotal", "taxAmount", "discountAmount",
+        "totalAmount", "costTotal", "createdAt", "updatedAt"
+      ]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Recorded payment or refund ledger entry tied to an order.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orderId": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "amount": { "type": "number" },
+        "cashReceived": { "type": "number" },
+        "changeGiven": { "type": "number" },
+        "refundedAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "UPI", "CARD", "SPLIT", "OTHER"] },
+        "splitSummary": { "type": "string" },
+        "status": { "type": "string", "enum": ["PAID", "PENDING", "FAILED", "REFUNDED", "PARTIAL_REFUND"] },
+        "staffName": { "type": "string" },
+        "shiftId": { "type": "string" },
+        "refundReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "orderId", "orderNumber", "amount", "cashReceived", "changeGiven",
+        "refundedAmount", "paymentMethod", "status", "staffName", "createdAt", "updatedAt"
+      ]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Ingredient or supply stock item with threshold alerting and valuation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "sku": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" },
+        "unitCost": { "type": "number" },
+        "supplier": { "type": "string" },
+        "minStock": { "type": "number" },
+        "expiryDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "name", "category", "quantity", "unit", "unitCost",
+        "minStock", "createdAt", "updatedAt"
+      ]
+    },
+    "InventoryMovement": {
+      "title": "InventoryMovement",
+      "description": "Audit log of stock additions, reductions, stocktakes, and order deductions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "inventoryItemId": { "type": "string" },
+        "itemName": { "type": "string" },
+        "delta": { "type": "number" },
+        "resultingQty": { "type": "number" },
+        "movementType": { "type": "string", "enum": ["ADD", "REDUCE", "ADJUSTMENT", "STOCKTAKE", "ORDER_DEDUCTION"] },
+        "reason": { "type": "string" },
+        "staffName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "inventoryItemId", "itemName", "delta", "resultingQty",
+        "movementType", "createdAt", "updatedAt"
+      ]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Restaurant employee profile with role and granular operational permissions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string", "enum": ["OWNER", "MANAGER", "CASHIER"] },
+        "active": { "type": "boolean" },
+        "shiftLabel": { "type": "string" },
+        "canManageOrders": { "type": "boolean" },
+        "canManageMenu": { "type": "boolean" },
+        "canManageInventory": { "type": "boolean" },
+        "canViewInsights": { "type": "boolean" },
+        "canProcessRefunds": { "type": "boolean" },
+        "canManageStaff": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "name", "role", "active", "canManageOrders", "canManageMenu",
+        "canManageInventory", "canViewInsights", "canProcessRefunds", "canManageStaff",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "WorkShift": {
+      "title": "WorkShift",
+      "description": "Cashier shift register tracking opening cash, sales breakdown, and closing reconciliation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "staffName": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "CLOSED"] },
+        "openingCash": { "type": "number" },
+        "expectedCash": { "type": "number" },
+        "actualCash": { "type": "number" },
+        "discrepancy": { "type": "number" },
+        "totalOrders": { "type": "integer" },
+        "totalSales": { "type": "number" },
+        "cashSales": { "type": "number" },
+        "upiSales": { "type": "number" },
+        "cardSales": { "type": "number" },
+        "notes": { "type": "string" },
+        "closedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "staffName", "status", "openingCash", "expectedCash", "actualCash",
+        "discrepancy", "totalOrders", "totalSales", "cashSales", "upiSales", "cardSales",
+        "closedAtMillis", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/RestaurantProfile" },
+      "description": "Primary restaurant profile, onboarding state, and global POS settings scoped to the authenticated owner."
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/MenuCategory" },
+      "description": "Menu categories for the restaurant."
+    },
+    "/users/{userId}/menu_items/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Menu catalog items with variants, add-ons, and pricing."
+    },
+    "/users/{userId}/tables/{tableId}": {
+      "schema": { "$ref": "#/entities/RestaurantTable" },
+      "description": "Floor tables and occupancy state."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/PosOrder" },
+      "description": "Active and historical POS orders."
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Payment and refund transaction records."
+    },
+    "/users/{userId}/inventory_items/{inventoryId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Current inventory stock items."
+    },
+    "/users/{userId}/inventory_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/InventoryMovement" },
+      "description": "Inventory adjustment, stocktake, and deduction history."
+    },
+    "/users/{userId}/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Staff directory and role permissions."
+    },
+    "/users/{userId}/shifts/{shiftId}": {
+      "schema": { "$ref": "#/entities/WorkShift" },
+      "description": "Open and closed cash register shifts."
+    }
+  }
+}

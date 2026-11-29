@@ -1,0 +1,583 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isNumber(v) {
+      return v is int || v is float;
+    }
+
+    function isBoundedNumber(v, minVal, maxVal) {
+      return isNumber(v) && v >= minVal && v <= maxVal;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+
+    function isValidRestaurantProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100 &&
+             isOptionalString(data, 'ownerEmail', 150) &&
+             data.restaurantName is string && data.restaurantName.size() >= 1 && data.restaurantName.size() <= 100 &&
+             isOptionalString(data, 'restaurantType', 60) &&
+             isOptionalString(data, 'cuisine', 80) &&
+             isOptionalString(data, 'phone', 30) &&
+             isOptionalString(data, 'address', 250) &&
+             isOptionalString(data, 'logoKey', 40) &&
+             data.currencySymbol is string && data.currencySymbol.size() >= 1 && data.currencySymbol.size() <= 8 &&
+             isBoundedNumber(data.taxRatePercent, 0, 50) &&
+             isOptionalString(data, 'taxName', 40) &&
+             (!('defaultDiscountPercent' in data) || isBoundedNumber(data.defaultDiscountPercent, 0, 100)) &&
+             isOptionalString(data, 'operatingHours', 120) &&
+             isOptionalString(data, 'operatingDays', 100) &&
+             data.orderPrefix is string && data.orderPrefix.size() >= 1 && data.orderPrefix.size() <= 12 &&
+             data.nextOrderNumber is int && data.nextOrderNumber >= 1 && data.nextOrderNumber <= 9999999 &&
+             isOptionalString(data, 'receiptFooter', 200) &&
+             data.printerType in ['SYSTEM', 'BLUETOOTH', 'NETWORK'] &&
+             data.printerPaperWidth in ['58mm', '80mm'] &&
+             data.notifyOrders is bool &&
+             data.notifyPayments is bool &&
+             data.notifyInventory is bool &&
+             data.onboardingCompleted is bool &&
+             data.autoDeductInventory is bool &&
+             data.activeRole in ['OWNER', 'MANAGER', 'CASHIER'];
+    }
+
+    function isValidMenuCategory(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.colorKey in ['coral', 'lavender', 'orange', 'yellow', 'teal', 'pink'] &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000;
+    }
+
+    function isValidMenuItem(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             isOptionalString(data, 'description', 300) &&
+             data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 128 &&
+             data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 60 &&
+             isBoundedNumber(data.price, 0, 1000000) &&
+             isBoundedNumber(data.cost, 0, 1000000) &&
+             isOptionalString(data, 'sku', 40) &&
+             isBoundedNumber(data.taxRate, 0, 50) &&
+             data.available is bool &&
+             data.popular is bool &&
+             data.prepTimeMinutes is int && data.prepTimeMinutes >= 0 && data.prepTimeMinutes <= 240 &&
+             data.imageKey is string && data.imageKey.size() <= 500 &&
+             data.variants is list && data.variants.size() <= 15 &&
+             (data.variants.size() == 0 || data.variants[0] is string) &&
+             data.addons is list && data.addons.size() <= 15 &&
+             (data.addons.size() == 0 || data.addons[0] is string) &&
+             isOptionalString(data, 'linkedInventoryId', 128) &&
+             (!('linkedInventoryQty' in data) || isBoundedNumber(data.linkedInventoryQty, 0, 1000));
+    }
+
+    function isValidRestaurantTable(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.tableNumber is string && data.tableNumber.size() >= 1 && data.tableNumber.size() <= 20 &&
+             data.capacity is int && data.capacity >= 1 && data.capacity <= 50 &&
+             data.guestCount is int && data.guestCount >= 0 && data.guestCount <= 50 &&
+             data.status in ['AVAILABLE', 'OCCUPIED', 'RESERVED', 'CLEANING'] &&
+             isOptionalString(data, 'activeOrderId', 128) &&
+             isBoundedNumber(data.activeOrderTotal, 0, 10000000) &&
+             data.zone is string && data.zone.size() <= 40 &&
+             isBoundedNumber(data.floorX, 0, 1) &&
+             isBoundedNumber(data.floorY, 0, 1);
+    }
+
+    function isValidPosOrder(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.orderNumber is string && data.orderNumber.size() >= 1 && data.orderNumber.size() <= 30 &&
+             data.orderType in ['DINE_IN', 'TAKEAWAY', 'DELIVERY'] &&
+             data.status in ['ACTIVE', 'PREPARING', 'READY', 'COMPLETED', 'CANCELLED'] &&
+             data.paymentStatus in ['UNPAID', 'PAID', 'REFUNDED', 'PARTIAL_REFUND'] &&
+             data.paymentMethod in ['NONE', 'CASH', 'UPI', 'CARD', 'SPLIT', 'OTHER'] &&
+             isOptionalString(data, 'tableId', 128) &&
+             isOptionalString(data, 'tableName', 30) &&
+             isOptionalString(data, 'customerName', 100) &&
+             isOptionalString(data, 'customerPhone', 30) &&
+             isOptionalString(data, 'deliveryAddress', 250) &&
+             isOptionalString(data, 'staffName', 100) &&
+             isOptionalString(data, 'shiftId', 128) &&
+             data.itemsSummary is string && data.itemsSummary.size() <= 500 &&
+             data.lineItems is list && data.lineItems.size() <= 50 &&
+             (data.lineItems.size() == 0 || data.lineItems[0] is map) &&
+             isBoundedNumber(data.subtotal, 0, 10000000) &&
+             isBoundedNumber(data.taxAmount, 0, 10000000) &&
+             isBoundedNumber(data.discountAmount, 0, 10000000) &&
+             isBoundedNumber(data.totalAmount, 0, 10000000) &&
+             isBoundedNumber(data.costTotal, 0, 10000000) &&
+             isOptionalString(data, 'notes', 300);
+    }
+
+    function isValidPaymentRecord(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 128 &&
+             data.orderNumber is string && data.orderNumber.size() >= 1 && data.orderNumber.size() <= 30 &&
+             isBoundedNumber(data.amount, 0, 10000000) &&
+             isBoundedNumber(data.cashReceived, 0, 10000000) &&
+             isBoundedNumber(data.changeGiven, 0, 10000000) &&
+             isBoundedNumber(data.refundedAmount, 0, 10000000) &&
+             data.paymentMethod in ['CASH', 'UPI', 'CARD', 'SPLIT', 'OTHER'] &&
+             isOptionalString(data, 'splitSummary', 200) &&
+             data.status in ['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'PARTIAL_REFUND'] &&
+             data.staffName is string && data.staffName.size() <= 100 &&
+             isOptionalString(data, 'shiftId', 128) &&
+             isOptionalString(data, 'refundReason', 200);
+    }
+
+    function isValidInventoryItem(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             isOptionalString(data, 'sku', 40) &&
+             isBoundedNumber(data.quantity, 0, 1000000) &&
+             data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 20 &&
+             isBoundedNumber(data.unitCost, 0, 1000000) &&
+             isOptionalString(data, 'supplier', 100) &&
+             isBoundedNumber(data.minStock, 0, 1000000) &&
+             isOptionalString(data, 'expiryDate', 30);
+    }
+
+    function isValidInventoryMovement(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.inventoryItemId is string && data.inventoryItemId.size() >= 1 && data.inventoryItemId.size() <= 128 &&
+             data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 100 &&
+             isBoundedNumber(data.delta, -1000000, 1000000) &&
+             isBoundedNumber(data.resultingQty, 0, 1000000) &&
+             data.movementType in ['ADD', 'REDUCE', 'ADJUSTMENT', 'STOCKTAKE', 'ORDER_DEDUCTION'] &&
+             isOptionalString(data, 'reason', 200) &&
+             isOptionalString(data, 'staffName', 100);
+    }
+
+    function isValidStaffMember(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             isOptionalString(data, 'email', 150) &&
+             isOptionalString(data, 'phone', 30) &&
+             data.role in ['OWNER', 'MANAGER', 'CASHIER'] &&
+             data.active is bool &&
+             isOptionalString(data, 'shiftLabel', 60) &&
+             data.canManageOrders is bool &&
+             data.canManageMenu is bool &&
+             data.canManageInventory is bool &&
+             data.canViewInsights is bool &&
+             data.canProcessRefunds is bool &&
+             data.canManageStaff is bool;
+    }
+
+    function isValidWorkShift(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.staffName is string && data.staffName.size() >= 1 && data.staffName.size() <= 100 &&
+             data.status in ['OPEN', 'CLOSED'] &&
+             isBoundedNumber(data.openingCash, 0, 10000000) &&
+             isBoundedNumber(data.expectedCash, 0, 10000000) &&
+             isBoundedNumber(data.actualCash, 0, 10000000) &&
+             isBoundedNumber(data.discrepancy, -10000000, 10000000) &&
+             data.totalOrders is int && data.totalOrders >= 0 && data.totalOrders <= 1000000 &&
+             isBoundedNumber(data.totalSales, 0, 10000000) &&
+             isBoundedNumber(data.cashSales, 0, 10000000) &&
+             isBoundedNumber(data.upiSales, 0, 10000000) &&
+             isBoundedNumber(data.cardSales, 0, 10000000) &&
+             isOptionalString(data, 'notes', 300) &&
+             data.closedAtMillis is int && data.closedAtMillis >= 0 && data.closedAtMillis <= 9999999999999;
+    }
+
+    // --- USER / RESTAURANT ROOT DOCUMENT ---
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidRestaurantProfile(incoming()) &&
+                       incoming().keys().hasAll([
+                         'userId', 'ownerName', 'restaurantName', 'currencySymbol', 'taxRatePercent',
+                         'orderPrefix', 'nextOrderNumber', 'printerType', 'printerPaperWidth',
+                         'notifyOrders', 'notifyPayments', 'notifyInventory', 'onboardingCompleted',
+                         'autoDeductInventory', 'activeRole', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'ownerName', 'ownerEmail', 'restaurantName', 'restaurantType',
+                         'cuisine', 'phone', 'address', 'logoKey', 'currencySymbol', 'taxRatePercent',
+                         'taxName', 'defaultDiscountPercent', 'operatingHours', 'operatingDays',
+                         'orderPrefix', 'nextOrderNumber', 'receiptFooter', 'printerType',
+                         'printerPaperWidth', 'notifyOrders', 'notifyPayments', 'notifyInventory',
+                         'onboardingCompleted', 'autoDeductInventory', 'activeRole',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidRestaurantProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'ownerName', 'ownerEmail', 'restaurantName', 'restaurantType',
+                         'cuisine', 'phone', 'address', 'logoKey', 'currencySymbol', 'taxRatePercent',
+                         'taxName', 'defaultDiscountPercent', 'operatingHours', 'operatingDays',
+                         'orderPrefix', 'nextOrderNumber', 'receiptFooter', 'printerType',
+                         'printerPaperWidth', 'notifyOrders', 'notifyPayments', 'notifyInventory',
+                         'onboardingCompleted', 'autoDeductInventory', 'activeRole', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- MENU CATEGORIES ---
+      match /categories/{categoryId} {
+        allow get: if isOwner(userId) && isValidId(categoryId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(categoryId) &&
+                         isValidMenuCategory(incoming()) &&
+                         incoming().keys().hasAll(['userId', 'name', 'colorKey', 'sortOrder', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'colorKey', 'sortOrder', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(categoryId) &&
+                         isValidMenuCategory(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'colorKey', 'sortOrder', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(categoryId);
+      }
+
+      // --- MENU ITEMS ---
+      match /menu_items/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidMenuItem(incoming()) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'categoryId', 'categoryName', 'price', 'cost',
+                           'taxRate', 'available', 'popular', 'prepTimeMinutes', 'imageKey',
+                           'variants', 'addons', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'description', 'categoryId', 'categoryName', 'price', 'cost',
+                           'sku', 'taxRate', 'available', 'popular', 'prepTimeMinutes', 'imageKey',
+                           'variants', 'addons', 'linkedInventoryId', 'linkedInventoryQty',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidMenuItem(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'description', 'categoryId', 'categoryName', 'price', 'cost',
+                           'sku', 'taxRate', 'available', 'popular', 'prepTimeMinutes', 'imageKey',
+                           'variants', 'addons', 'linkedInventoryId', 'linkedInventoryQty', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      // --- RESTAURANT TABLES ---
+      match /tables/{tableId} {
+        allow get: if isOwner(userId) && isValidId(tableId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(tableId) &&
+                         isValidRestaurantTable(incoming()) &&
+                         incoming().keys().hasAll([
+                           'userId', 'tableNumber', 'capacity', 'guestCount', 'status',
+                           'activeOrderTotal', 'zone', 'floorX', 'floorY', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'tableNumber', 'capacity', 'guestCount', 'status',
+                           'activeOrderId', 'activeOrderTotal', 'zone', 'floorX', 'floorY',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(tableId) &&
+                         isValidRestaurantTable(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'tableNumber', 'capacity', 'guestCount', 'status',
+                           'activeOrderId', 'activeOrderTotal', 'zone', 'floorX', 'floorY', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(tableId);
+      }
+
+      // --- POS ORDERS ---
+      match /orders/{orderId} {
+        allow get: if isOwner(userId) && isValidId(orderId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         isValidPosOrder(incoming()) &&
+                         incoming().keys().hasAll([
+                           'userId', 'orderNumber', 'orderType', 'status', 'paymentStatus',
+                           'paymentMethod', 'itemsSummary', 'lineItems', 'subtotal', 'taxAmount',
+                           'discountAmount', 'totalAmount', 'costTotal', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'orderNumber', 'orderType', 'status', 'paymentStatus',
+                           'paymentMethod', 'tableId', 'tableName', 'customerName', 'customerPhone',
+                           'deliveryAddress', 'staffName', 'shiftId', 'itemsSummary', 'lineItems',
+                           'subtotal', 'taxAmount', 'discountAmount', 'totalAmount', 'costTotal',
+                           'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        // Action-based update with terminal state locking on CANCELLED orders
+        allow update: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         isValidPosOrder(incoming()) &&
+                         existing().status != 'CANCELLED' &&
+                         incoming().userId == existing().userId &&
+                         incoming().orderNumber == existing().orderNumber &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) && (
+                           // Action 1: Edit open/preparing/ready order items, status, table, or notes
+                           (existing().status != 'COMPLETED' &&
+                            incoming().diff(existing()).affectedKeys().hasOnly([
+                              'orderType', 'status', 'paymentStatus', 'paymentMethod',
+                              'tableId', 'tableName', 'customerName', 'customerPhone',
+                              'deliveryAddress', 'itemsSummary', 'lineItems', 'subtotal',
+                              'taxAmount', 'discountAmount', 'totalAmount', 'costTotal',
+                              'notes', 'updatedAt'
+                            ])) ||
+                           // Action 2: Record refund or mark paid on a completed order
+                           (existing().status == 'COMPLETED' &&
+                            incoming().status == 'COMPLETED' &&
+                            incoming().diff(existing()).affectedKeys().hasOnly([
+                              'paymentStatus', 'paymentMethod', 'notes', 'updatedAt'
+                            ]))
+                         );
+
+        allow delete: if false;
+      }
+
+      // --- PAYMENTS LEDGER ---
+      match /payments/{paymentId} {
+        allow get: if isOwner(userId) && isValidId(paymentId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(paymentId) &&
+                         isValidPaymentRecord(incoming()) &&
+                         incoming().keys().hasAll([
+                           'userId', 'orderId', 'orderNumber', 'amount', 'cashReceived',
+                           'changeGiven', 'refundedAmount', 'paymentMethod', 'status',
+                           'staffName', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'orderId', 'orderNumber', 'amount', 'cashReceived',
+                           'changeGiven', 'refundedAmount', 'paymentMethod', 'splitSummary',
+                           'status', 'staffName', 'shiftId', 'refundReason', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        // Action-based update: only allow refund transitions while not already fully REFUNDED
+        allow update: if isOwner(userId) &&
+                         isValidId(paymentId) &&
+                         isValidPaymentRecord(incoming()) &&
+                         existing().status != 'REFUNDED' &&
+                         incoming().userId == existing().userId &&
+                         incoming().orderId == existing().orderId &&
+                         incoming().orderNumber == existing().orderNumber &&
+                         incoming().amount == existing().amount &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'refundedAmount', 'status', 'refundReason', 'updatedAt'
+                         ]);
+
+        allow delete: if false;
+      }
+
+      // --- INVENTORY ITEMS ---
+      match /inventory_items/{inventoryId} {
+        allow get: if isOwner(userId) && isValidId(inventoryId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(inventoryId) &&
+                         isValidInventoryItem(incoming()) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'category', 'quantity', 'unit', 'unitCost',
+                           'minStock', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'category', 'sku', 'quantity', 'unit', 'unitCost',
+                           'supplier', 'minStock', 'expiryDate', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(inventoryId) &&
+                         isValidInventoryItem(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'category', 'sku', 'quantity', 'unit', 'unitCost',
+                           'supplier', 'minStock', 'expiryDate', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(inventoryId);
+      }
+
+      // --- INVENTORY MOVEMENTS (APPEND-ONLY AUDIT LOG) ---
+      match /inventory_movements/{movementId} {
+        allow get: if isOwner(userId) && isValidId(movementId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(movementId) &&
+                         isValidInventoryMovement(incoming()) &&
+                         incoming().keys().hasAll([
+                           'userId', 'inventoryItemId', 'itemName', 'delta', 'resultingQty',
+                           'movementType', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'inventoryItemId', 'itemName', 'delta', 'resultingQty',
+                           'movementType', 'reason', 'staffName', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        allow update, delete: if false;
+      }
+
+      // --- STAFF DIRECTORY ---
+      match /staff/{staffId} {
+        allow get: if isOwner(userId) && isValidId(staffId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(staffId) &&
+                         isValidStaffMember(incoming()) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'role', 'active', 'canManageOrders', 'canManageMenu',
+                           'canManageInventory', 'canViewInsights', 'canProcessRefunds', 'canManageStaff',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'email', 'phone', 'role', 'active', 'shiftLabel',
+                           'canManageOrders', 'canManageMenu', 'canManageInventory', 'canViewInsights',
+                           'canProcessRefunds', 'canManageStaff', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(staffId) &&
+                         isValidStaffMember(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'email', 'phone', 'role', 'active', 'shiftLabel',
+                           'canManageOrders', 'canManageMenu', 'canManageInventory', 'canViewInsights',
+                           'canProcessRefunds', 'canManageStaff', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(staffId);
+      }
+
+      // --- WORK SHIFTS ---
+      match /shifts/{shiftId} {
+        allow get: if isOwner(userId) && isValidId(shiftId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(shiftId) &&
+                         isValidWorkShift(incoming()) &&
+                         incoming().status == 'OPEN' &&
+                         incoming().keys().hasAll([
+                           'userId', 'staffName', 'status', 'openingCash', 'expectedCash',
+                           'actualCash', 'discrepancy', 'totalOrders', 'totalSales',
+                           'cashSales', 'upiSales', 'cardSales', 'closedAtMillis',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'staffName', 'status', 'openingCash', 'expectedCash',
+                           'actualCash', 'discrepancy', 'totalOrders', 'totalSales',
+                           'cashSales', 'upiSales', 'cardSales', 'notes', 'closedAtMillis',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        // Terminal state locking: CLOSED shifts cannot be modified
+        allow update: if isOwner(userId) &&
+                         isValidId(shiftId) &&
+                         isValidWorkShift(incoming()) &&
+                         existing().status == 'OPEN' &&
+                         incoming().userId == existing().userId &&
+                         incoming().openingCash == existing().openingCash &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'expectedCash', 'actualCash', 'discrepancy',
+                           'totalOrders', 'totalSales', 'cashSales', 'upiSales',
+                           'cardSales', 'notes', 'closedAtMillis', 'updatedAt'
+                         ]);
+
+        allow delete: if false;
+      }
+    }
+  }
+}

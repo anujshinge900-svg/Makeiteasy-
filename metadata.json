@@ -1,0 +1,6 @@
+{
+  "name": "makeiteasy",
+  "description": "Modern pastel restaurant POS and management application for orders, tables, menu, inventory, staff, shifts, and insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

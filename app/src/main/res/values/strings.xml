@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">makeiteasy</string>
+    <string name="tagline">effortless restaurant pos &amp; management</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_pos">POS</string>
+    <string name="nav_insights">Insights</string>
+    <string name="nav_more">More</string>
+    <string name="nav_tables">Tables</string>
+    <string name="nav_menu">Menu</string>
+    <string name="nav_inventory">Inventory</string>
+    <string name="nav_payments">Payments</string>
+    <string name="nav_staff">Staff</string>
+    <string name="nav_shifts">Shifts</string>
+    <string name="nav_settings">Settings</string>
+    <string name="checkout_title">Checkout</string>
+    <string name="receipt_title">Receipt Preview</string>
+    <string name="print_receipt">Print / Save PDF</string>
+    <string name="share_receipt">Share Receipt</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="nfc_buy_cards_button">Buy NFC Cards</string>
+    <string name="nfc_supporting_text">Upgrade your restaurant with smart NFC cards.</string>
+    <string name="nfc_promo_title">Make every interaction smarter.</string>
+    <string name="nfc_promo_description">Get NFC cards for your restaurant and make connecting with your customers easier.</string>
+    <string name="nfc_badge_label">Smart NFC</string>
+    <string name="nfc_whatsapp_error">Unable to open WhatsApp or a web browser on this device.</string>
+</resources>
