@@ -1,10 +1,10 @@
-
-<escape>name: Build makeiteasy APK
+name: Build makeiteasy APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -12,6 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,5 +35,4 @@ jobs:
           name: makeiteasy-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 14</escape>
-  
+          retention-days: 14
